@@ -1,0 +1,30 @@
+{
+  "name": "ramming-up-the-productivity",
+  "version": "1.0.0",
+  "description": "A Pomodoro website to help students stay focused during study sessions, keep track of tasks, and foster friendly competition among peers to see who can be the most productive.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/graace-ro/ramming-up-the-productivity.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/graace-ro/ramming-up-the-productivity/issues"
+  },
+  "homepage": "https://github.com/graace-ro/ramming-up-the-productivity#readme",
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2"
+  }
+}
