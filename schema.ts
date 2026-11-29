@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { timestamptz } from "drizzle-orm/gel-core";
 import {
   boolean,
   check,
@@ -8,8 +9,15 @@ import {
   primaryKey,
   text,
   uuid,
+  pgEnum,
+  timestamp
 } from "drizzle-orm/pg-core";
 import { authUsers } from "drizzle-orm/supabase";
+
+export const themeEnum = pgEnum("theme", ["classic", "dark", "ocean", "forest", "sunset"]);
+export const alarmEnum = pgEnum("alarmSound", ["ring", "chime", "digital", "birds", "gong"]);
+export const sessionEnum = pgEnum("sessionType", ["work", "break"]);
+export const friendsipEnum = pgEnum("friendshipStatus", ["accepted", "declined", "pending"]);
 
 /** user table. */
 export const usersTable = pgTable(
@@ -17,8 +25,10 @@ export const usersTable = pgTable(
   {
     id: uuid("id").primaryKey(),
     username: text("username").notNull().unique("users_username_key"),
-    alarmSound: text("alarm_sound").notNull().default("ring"),
-    theme: text("theme").notNull().default("light"),
+    theme: themeEnum("theme_option").notNull().default("classic"),
+    alarmSound: alarmEnum("alarm_sound").notNull().default("ring"),
+    totalWorkSeconds: integer("total_work_seconds").notNull().default(0),
+    createdAt: timestamp("created_at", {withTimezone: true}).notNull().defaultNow(),
   },
   (t) => [
     foreignKey({
@@ -36,8 +46,10 @@ export const tasksTable = pgTable("tasks", {
   userId: uuid("user_id")
     .notNull()
     .references(() => usersTable.id),
-  description: text("description").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
   completed: boolean("completed").notNull().default(false),
+  createdAt: timestamp("created_at", {withTimezone: true}).notNull().defaultNow(),
 }).enableRLS();
 
 /** session table. */
@@ -48,7 +60,9 @@ export const sessionTable = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => usersTable.id),
-    durationSeconds: integer("duration_seconds").notNull(),
+    type: sessionEnum("session_type").notNull(),
+    durationSeconds: integer("duration_secs").notNull(),
+    createdAt: timestamp("created_at", {withTimezone: true}).notNull().defaultNow(),
   },
   (t) => [
     check("session_duration_seconds_check", sql`${t.durationSeconds} > 0`),
@@ -65,7 +79,8 @@ export const friendshipTable = pgTable(
     addresseeId: uuid("addressee_id")
       .notNull()
       .references(() => usersTable.id),
-    status: text("status").notNull().default("pending"),
+    status: friendsipEnum("friendship_status").notNull().default("pending"),
+    createdAt: timestamp("created_at", {withTimezone: true}).notNull().defaultNow(),
   },
   (t) => [
     primaryKey({ columns: [t.requesterId, t.addresseeId] }),
