@@ -1,19 +1,17 @@
-import { loadEnvFile } from "node:process";
+import { config } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 
-loadEnvFile(".env");
-
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is missing from .env");
-}
+config({ path: [".env.local", ".env"], quiet: true });
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./schema.ts",
-  dbCredentials: { url: databaseUrl },
+  schema: "./server/db/schema.ts",
+  out: "./supabase/migrations",
+  // Drizzle Kit 1.0 manages *every* Postgres schema by default. Supabase owns
+  // several of its own schemas (auth, storage, etc.), so we limit Drizzle to
+  // the `public` schema where our tables live.
   schemaFilter: ["public"],
-  tablesFilter: ["users", "tasks", "session", "friendship"],
-  strict: true,
-  verbose: true,
+  dbCredentials: {
+    url: process.env.DATABASE_URL!,
+  },
 });
