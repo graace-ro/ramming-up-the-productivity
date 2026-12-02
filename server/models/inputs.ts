@@ -15,9 +15,9 @@ const Username = z
   .max(30)
   .regex(/^[a-z0-9_]+$/, "Letters, numbers, and underscores only");
 
-const CreateProfileInput = z.object({ username: z.string().min(3).max(30) });
+export const CreateProfileInput = z.object({ username: Username });
 
-const UpdateProfileInput = z.object({
+export const UpdateProfileInput = z.object({
   username: Username.optional(),
   theme: Theme.optional(),
   alarmSound: AlarmSound.optional(),
@@ -27,17 +27,17 @@ const UpdateProfileInput = z.object({
     "No fields to update",
   );
 
-const SearchUsersInput = z.object({ username: z.string().trim().toLowerCase().min(1) });
+export const SearchUsersInput = z.object({ username: z.string().trim().toLowerCase().min(1) });
 
-const CreateTaskInput = z.object({
+export const CreateTaskInput = z.object({
   title: z.string().trim().min(1).max(200),                 
   description: z.string().max(2000).optional(),
 });
 
-const UpdateTaskInput = z.object({
+export const UpdateTaskInput = z.object({
   id: z.string().uuid(),
-  title: z.string().min(1).optional(),
-  description: z.string().nullable().optional(),
+  title: z.string().trim().min(1).max(200).optional(),
+    description: z.string().max(2000).nullable().optional(),
   completed: z.boolean().optional(),
 })
 .refine(
@@ -45,15 +45,15 @@ const UpdateTaskInput = z.object({
     "No fields to update",
   );
 
-const IdInput = z.object({ id: z.string().uuid() });
+export const IdInput = z.object({ id: z.string().uuid() });
 
-const CreateSessionInput = z.object({
+export const CreateSessionInput = z.object({
   type: z.enum(["work", "break"]),
-  durationSecs: z.number().int().positive(),
+  durationSecs: z.number().int().positive().max(4 * 60 * 60),
 });
 
-const SendRequestInput = z.object({ username: z.string().trim().toLowerCase().min(1) });
-const AcceptRequestInput = z.object({ requesterId: z.string().uuid() });
-const RemoveFriendInput = z.object({ userId: z.string().uuid() });
+export const SendRequestInput = z.object({ username: z.string().trim().toLowerCase().min(1) });
+export const AcceptRequestInput = z.object({ requesterId: z.string().uuid() });
+export const RemoveFriendInput = z.object({ userId: z.string().uuid() });
 
 
