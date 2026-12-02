@@ -1,6 +1,6 @@
 import type { Theme, AlarmSound } from "./inputs"; 
 
-type Profile = {
+export type Profile = {
   id: string;
   username: string;
   theme: Theme;
@@ -9,9 +9,9 @@ type Profile = {
   createdAt: string;
 };
 
-type UserSummary = { id: string; username: string };
+export type UserSummary = { id: string; username: string };
 
-type Task = {
+export type Task = {
   id: string;
   title: string;
   description: string | null;
@@ -19,27 +19,27 @@ type Task = {
   createdAt: string;
 };
 
-type Session = {
+export type Session = {
   id: string;
   type: "work" | "break";
   durationSecs: number;
   createdAt: string;
 };
 
-type Friend = { id: string; username: string; since: string };
+export type Friend = { id: string; username: string; since: string };
 
-type FriendRequests = {
+export type FriendRequests = {
   incoming: { requesterId: string; username: string; createdAt: string }[];
   outgoing: { addresseeId: string; username: string; createdAt: string }[];
 };
 
-type Friendship = {
+export type Friendship = {
   requesterId: string;
   addresseeId: string;
   status: "pending" | "accepted";
   createdAt: string;
 };
 
-type Leaderboard = {
+export type Leaderboard = {
   leaderboard: { rank: number; userId: string; username: string; totalWorkSecs: number }[];
 };
