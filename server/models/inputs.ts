@@ -6,7 +6,7 @@ export const Theme = z.enum(THEMES);
 export type Theme = z.infer<typeof Theme>;
 
 export const AlarmSound = z.enum(ALARM_SOUNDS);
-export type AlarmSound = z.infer<typeof AlarmSound>;
+export type AlarmSound = z.infer<typeof AlarmSound>; 
 const Username = z
   .string()
   .trim()
