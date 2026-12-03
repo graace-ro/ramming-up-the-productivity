@@ -6,11 +6,14 @@
 
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import { healthApiRouter } from "./routers/health";
+import { profilesApiRouter } from "@/server/api/routers/profiles";
 
 /** Primary router for the API server. */
 export const appRouter = createTRPCRouter({
   health: healthApiRouter,
+  profiles: profilesApiRouter,
 });
 
 export type AppRouter = typeof appRouter;
 export const createCaller = createCallerFactory(appRouter);
+
