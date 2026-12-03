@@ -7,7 +7,7 @@ export type Theme = z.infer<typeof Theme>;
 
 export const AlarmSound = z.enum(ALARM_SOUNDS);
 export type AlarmSound = z.infer<typeof AlarmSound>; 
-const Username = z
+export const Username = z
   .string()
   .trim()
   .toLowerCase()
@@ -16,6 +16,7 @@ const Username = z
   .regex(/^[a-z0-9_]+$/, "Letters, numbers, and underscores only");
 
 export const CreateProfileInput = z.object({ username: Username });
+export const UsernameAvailableInput = z.object({ username: Username });
 
 export const UpdateProfileInput = z.object({
   username: Username.optional(),
