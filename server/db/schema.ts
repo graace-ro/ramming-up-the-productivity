@@ -26,8 +26,9 @@ import {
 import { authUsers } from "drizzle-orm/supabase";
 
 /* Enums for various fields in the database. */
-export const themeOption = pgEnum("theme_option", ["classic", "dark", "ocean", "forest", "sunset"]);
-export const alarmOption = pgEnum("alarm_option", ["bell", "chime", "digital", "birds", "gong"]);
+import { THEMES, ALARM_SOUNDS } from "@/server/models/inputs";
+export const themeOption = pgEnum("theme_option", THEMES);
+export const alarmOption = pgEnum("alarm_option", ALARM_SOUNDS);
 export const sessionType = pgEnum("session_type", ["work", "break"]);
 export const friendshipStatus = pgEnum("friendship_status", ["pending", "accepted"]);
 
