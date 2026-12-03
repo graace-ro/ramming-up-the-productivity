@@ -21,9 +21,10 @@ import {
   uuid,
   uniqueIndex,
   pgEnum,
-  timestamp
+  timestamp,
+  pgPolicy
 } from "drizzle-orm/pg-core";
-import { authUsers } from "drizzle-orm/supabase";
+import { authUsers, authenticatedRole, authUid } from "drizzle-orm/supabase";
 
 /* Enums for various fields in the database. */
 import { THEMES, ALARM_SOUNDS } from "@/server/models/inputs";
@@ -43,7 +44,25 @@ export const profiles = pgTable.withRLS(
     alarmSound: alarmOption("alarm_sound").notNull().default("bell"),
     totalWorkSecs: integer("total_work_secs").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  }
+  },
+  (t) => [
+    pgPolicy("profiles_select_authenticated", {
+      for: "select",
+      to: authenticatedRole,
+      using: sql`true`,
+    }),
+    pgPolicy("profiles_insert_own", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.id} = ${authUid}`,
+    }),
+    pgPolicy("profiles_update_own", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.id} = ${authUid}`,
+      withCheck: sql`${t.id} = ${authUid}`,
+    }),
+  ],
 );
 
 /** task table: a user's to-do items. */
@@ -56,7 +75,15 @@ export const tasks = pgTable.withRLS("tasks", {
   description: text("description"),
   completed: boolean("completed").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}
+},
+(t) => [
+    pgPolicy("tasks_own_rows", {
+      for: "all",
+      to: authenticatedRole,
+      using: sql`${t.userId} = ${authUid}`,
+      withCheck: sql`${t.userId} = ${authUid}`,
+    }),
+  ],
 );
 
 /** session table: finished timer sessions. */
@@ -72,7 +99,13 @@ export const sessions = pgTable.withRLS(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
-    check("sessions_duration_secs_check", sql`${t.durationSecs} > 0`)],
+    check("sessions_duration_secs_check", sql`${t.durationSecs} > 0`), 
+    pgPolicy("sessions_own_rows", {
+    for: "all",
+    to: authenticatedRole,
+    using: sql`${t.userId} = ${authUid}`,
+    withCheck: sql`${t.userId} = ${authUid}`,
+  }),],
 );
 
 /** friendship table: join table linking users to users. */
@@ -91,7 +124,28 @@ export const friendships = pgTable.withRLS(
   (t) => [
     primaryKey({ columns: [t.requesterId, t.addresseeId] }),
     check("friendships_not_self", sql`${t.requesterId} <> ${t.addresseeId}`),
-    uniqueIndex("friendships_pair_unique_idx").on(sql`least(${t.requesterId}, ${t.addresseeId}), greatest(${t.requesterId}, ${t.addresseeId})`)
+    uniqueIndex("friendships_pair_unique_idx").on(sql`least(${t.requesterId}, ${t.addresseeId}), greatest(${t.requesterId}, ${t.addresseeId})`),
+    pgPolicy("friendships_select_party", {
+    for: "select",
+    to: authenticatedRole,
+    using: sql`${t.requesterId} = ${authUid} or ${t.addresseeId} = ${authUid}`,
+    }),
+    pgPolicy("friendships_insert_as_requester", {
+      for: "insert",
+      to: authenticatedRole,
+      withCheck: sql`${t.requesterId} = ${authUid} and ${t.status} = 'pending'`,
+    }),
+    pgPolicy("friendships_accept_as_addressee", {
+      for: "update",
+      to: authenticatedRole,
+      using: sql`${t.addresseeId} = ${authUid}`,
+      withCheck: sql`${t.addresseeId} = ${authUid}`,
+    }),
+    pgPolicy("friendships_delete_party", {
+      for: "delete",
+      to: authenticatedRole,
+      using: sql`${t.requesterId} = ${authUid} or ${t.addresseeId} = ${authUid}`,
+    }),
   ],
 );
 

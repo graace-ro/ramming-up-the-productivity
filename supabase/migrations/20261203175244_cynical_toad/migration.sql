@@ -1,0 +1,9 @@
+CREATE POLICY "friendships_select_party" ON "friendships" AS PERMISSIVE FOR SELECT TO "authenticated" USING ("friendships"."requester_id" = (select auth.uid()) or "friendships"."addressee_id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "friendships_insert_as_requester" ON "friendships" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ("friendships"."requester_id" = (select auth.uid()) and "friendships"."status" = 'pending');--> statement-breakpoint
+CREATE POLICY "friendships_accept_as_addressee" ON "friendships" AS PERMISSIVE FOR UPDATE TO "authenticated" USING ("friendships"."addressee_id" = (select auth.uid())) WITH CHECK ("friendships"."addressee_id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "friendships_delete_party" ON "friendships" AS PERMISSIVE FOR DELETE TO "authenticated" USING ("friendships"."requester_id" = (select auth.uid()) or "friendships"."addressee_id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "profiles_select_authenticated" ON "profiles" AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);--> statement-breakpoint
+CREATE POLICY "profiles_insert_own" ON "profiles" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ("profiles"."id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "profiles_update_own" ON "profiles" AS PERMISSIVE FOR UPDATE TO "authenticated" USING ("profiles"."id" = (select auth.uid())) WITH CHECK ("profiles"."id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "sessions_own_rows" ON "sessions" AS PERMISSIVE FOR ALL TO "authenticated" USING ("sessions"."user_id" = (select auth.uid())) WITH CHECK ("sessions"."user_id" = (select auth.uid()));--> statement-breakpoint
+CREATE POLICY "tasks_own_rows" ON "tasks" AS PERMISSIVE FOR ALL TO "authenticated" USING ("tasks"."user_id" = (select auth.uid())) WITH CHECK ("tasks"."user_id" = (select auth.uid()));
