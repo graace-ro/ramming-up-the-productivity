@@ -4,7 +4,7 @@
  */
 export const siteConfig = {
     name: "Ramming Up the Productivity",
-    shortName: "Ramming Up",
+    shortName: "Ramming Up the Productivity",
     description:
         "A Pomodoro website to help students stay focused during study sessions, keep track of tasks, and foster friendly competition among peers to see who can be the most productive.",
 } as const;
