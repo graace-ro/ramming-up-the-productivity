@@ -1,6 +1,13 @@
 import {z} from "zod";
 export const THEMES = ["classic", "dark", "ocean", "forest", "sunset"] as const;
-export const ALARM_SOUNDS = ["bell", "chime", "digital", "birds", "gong"] as const;
+export const ALARM_SOUNDS = [
+  "bell",
+  "chime",
+  "digital",
+  "birds",
+  "gong",
+  "carolina",
+] as const;
 
 export const Theme = z.enum(THEMES);
 export type Theme = z.infer<typeof Theme>;

@@ -1,0 +1,1 @@
+ALTER TYPE "alarm_option" ADD VALUE 'carolina';
