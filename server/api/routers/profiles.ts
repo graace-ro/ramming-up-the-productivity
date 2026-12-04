@@ -8,7 +8,9 @@ import {
   ALARM_SOUNDS,
   THEMES,
   SearchUsersInput,
+  CreateProfileInput,
   UpdateProfileInput,
+  UsernameAvailableInput
 } from "@/server/models/inputs";
 import type { UserSummary } from "@/server/models/responses";
 
@@ -47,6 +49,32 @@ export const profilesApiRouter = createTRPCRouter({
 
     if (!row) throw new TRPCError({ code: "NOT_FOUND", message: "Profile not found" });
     return toProfile(row);
+  }),
+
+  create: protectedProcedure
+  .input(CreateProfileInput)
+  .mutation(async ({ ctx, input }): Promise<Profile> => {
+    try {
+      const [row] = await db
+        .insert(profiles)
+        .values({
+          id: ctx.subject.id, // always from the auth context, never from client input
+          username: input.username,
+        })
+        .returning();
+
+      if (!row) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Could not create profile" });
+      return toProfile(row);
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        // 23505 covers both a taken username and a profile that already exists for this user
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Username is already taken, or you already have a profile",
+        });
+      }
+      throw err;
+    }
   }),
 
   update: protectedProcedure
@@ -91,4 +119,14 @@ export const profilesApiRouter = createTRPCRouter({
         .orderBy(profiles.username)
         .limit(SEARCH_LIMIT);
     }),
+    usernameAvailable: publicProcedure
+      .input(UsernameAvailableInput)
+      .query(async ({ input }) => {
+        const [row] = await db
+          .select({ id: profiles.id })
+          .from(profiles)
+          .where(eq(profiles.username, input.username))
+          .limit(1);
+        return { available: !row };
+      }),
 });
