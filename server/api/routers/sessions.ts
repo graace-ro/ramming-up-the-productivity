@@ -2,7 +2,7 @@ import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { db } from "@/server/db";
 import { sessions } from "@/server/db/schema";
 import { CreateSessionInput } from "@/server/models/inputs";
-import { and, eq, sum } from "drizzle-orm";
+import { and, desc, eq, sum } from "drizzle-orm";
 
 export const sessionsApiRouter = createTRPCRouter({
     totalStudyTime: protectedProcedure.query(async ({ ctx }) => {
@@ -17,6 +17,24 @@ export const sessionsApiRouter = createTRPCRouter({
         );
 
     return { totalWorkSecs: Number(result?.total ?? 0) };
+}),
+    recent: protectedProcedure.query(async ({ ctx }) => {
+    const rows = await db
+        .select({
+            id: sessions.id,
+            type: sessions.type,
+            durationSecs: sessions.durationSecs,
+            createdAt: sessions.createdAt,
+        })
+        .from(sessions)
+        .where(eq(sessions.userId, ctx.subject.id))
+        .orderBy(desc(sessions.createdAt))
+        .limit(10);
+
+    return rows.map((session) => ({
+        ...session,
+        createdAt: session.createdAt.toISOString(),
+    }));
 }),
     create: protectedProcedure
         .input(CreateSessionInput)

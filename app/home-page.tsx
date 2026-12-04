@@ -45,18 +45,18 @@ export default function HomePage() {
     const updateProfile = api.profiles.update.useMutation();
     const theme = profile.data?.theme ?? "classic";
 
+const { mutate: saveSession } = api.sessions.create.useMutation({
+    onSuccess: (_result, session) => {
+    void recentSessions.refetch();
 
-
-    const { mutate: saveSession } = api.sessions.create.useMutation({
-            onSuccess: (_result, session) => {
-                if (session.type === "work") {
-                    void studyTime.refetch();
-                }
-            },
-            onError: (error) => {
-                console.error("Could not save the session:", error.message);
-            },
-        });
+    if (session.type === "work") {
+        void studyTime.refetch();
+    }
+},
+    onError: (error) => {
+        console.error("Could not save the session:", error.message);
+    },
+});
     const [mode, setMode] = useState<TimerMode>("work");
     const [timerSeconds, setTimerSeconds] = useState(defaultTimerSeconds);
     const [secondsLeft, setSecondsLeft] = useState(defaultTimerSeconds.work);
@@ -78,6 +78,8 @@ export default function HomePage() {
     const settingsDialog = useRef<HTMLDialogElement>(null);
     const settingsForm = useRef<HTMLFormElement>(null);
     const durationSecs = timerSeconds[mode];
+    const recentSessions = api.sessions.recent.useQuery();
+
     useEffect(() => {
         if (endsAt === null) return;
 
@@ -382,8 +384,35 @@ if (remaining === 0) {
 </p>
                 </CardContent>
             </Card>
+            <details className="mt-6 w-full max-w-2xl bg-transparent p-5 text-white">
+                <summary className="cursor-pointer text-lg font-bold">
+                    Recent sessions
+                </summary>
 
-            <div className="relative mt-6 h-80 w-full max-w-lg sm:h-[28rem]">
+                {recentSessions.isPending && <p>Loading sessions…</p>}
+                {recentSessions.isError && <p>Could not load sessions.</p>}
+                {recentSessions.data?.length === 0 && <p>No completed sessions yet.</p>}
+
+                <ul className="divide-y divide-slate-200">
+                    {recentSessions.data?.map((session) => {
+                        const minutes = Math.floor(session.durationSecs / 60);
+                        const seconds = session.durationSecs % 60;
+                        const length = seconds ? `${minutes} min ${seconds} sec` : `${minutes} min`;
+
+                        return (
+                            <li key={session.id} className="flex flex-wrap justify-between gap-2 py-3">
+                                <span>
+                                    {session.type === "work" ? "Pomodoro" : "Short Break"} · {length}
+                                </span>
+                                <time dateTime={session.createdAt}>
+                                    {new Date(session.createdAt).toLocaleDateString()}
+                                </time>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </details>
+            <div className="relative mt-12 h-64 w-full max-w-xs sm:h-80">
                 <Image
                     src="/clear_ram.png"
                     alt="Ram sitting at a desk"
