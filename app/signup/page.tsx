@@ -18,6 +18,7 @@ import { AtSign, Timer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {Username} from "@/server/models/inputs";
 
 export default function SignUpPage() {
   // Create necessary hooks for clients and providers.
@@ -29,25 +30,56 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const {mutate: create} = api.profiles.create.useMutation();
 
   // Sign up, log in and log out ticket: validate the username
   // (3 to 30 characters, not taken) and call `profiles.create` after
   // Supabase Auth succeeds, so every user gets a row in `profiles`.
   // For now the username is saved in the Supabase user metadata.
   const signUp = async () => {
-    const { error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
-      options: { data: { username } },
-    });
-
-    if (error) {
-      window.alert(error.message);
+    const parsed = Username.safeParse(username);
+    if (!parsed.success) {
+      window.alert(parsed.error.issues[0]?.message ?? "Invalid username");
       return;
     }
+    setSubmitting(true);
+    try{
+      const { available } = await apiUtils.profiles.usernameAvailable.fetch({
+      username: parsed.data,
+      });
+      if (!available) {
+        window.alert("That username is already taken");
+        return;
+      }
 
-    apiUtils.invalidate();
-    router.push("/");
+      const { error } = await supabase.auth.
+      signUp({
+        email: email,
+        password: password,
+        options: { data: { username: parsed.data } },
+      });
+
+      if (error) {
+        window.alert(error.message);
+        return;
+      }
+
+      create({username: parsed.data}, {
+        onSuccess: () =>{
+          apiUtils.invalidate();
+          router.push("/");
+        },
+        onError: (err) =>{
+          window.alert(err.message);
+        }
+      });
+    }
+    finally{
+      setSubmitting(false);
+    }
+    
   };
 
   return (

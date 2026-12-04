@@ -17,12 +17,16 @@ import { ModeToggle } from "@/components/ui/mode-toggle";
 import { siteConfig } from "@/config/site";
 import { createSupabaseComponentClient } from "@/utils/supabase/clients/component";
 import { api } from "@/utils/trpc/api";
+import { useQueryClient } from "@tanstack/react-query";
+
 
 export default function Header() {
   const [supabase] = useState(() => createSupabaseComponentClient());
   const router = useRouter();
   const apiUtils = api.useUtils();
   const [signedIn, setSignedIn] = useState(false);
+  const queryClient = useQueryClient();       
+
 
   // Track the Supabase session so the header updates on login and logout.
   useEffect(() => {
@@ -34,11 +38,13 @@ export default function Header() {
   }, [supabase]);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    // Clear every cached query so no signed-in data is left on screen.
-    await apiUtils.invalidate();
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      window.alert(error.message);
+      return;
+    }
+    queryClient.clear();                         // just use it here
     router.push("/login");
-    router.refresh();
   };
 
   return (
