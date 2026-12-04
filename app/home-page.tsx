@@ -8,6 +8,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 const nunito = Nunito({ subsets: ["latin"] });
 
+const themeBackgrounds = {
+    classic: "bg-[#7BAFD4]",
+    dark: "bg-slate-900",
+    ocean: "bg-[#155E75]",
+    forest: "bg-[#285943]",
+    sunset: "bg-[#8C4537]",
+};
 const defaultTimerSeconds = {
     work: 25 * 60,
     break: 5 * 60,
@@ -15,6 +22,14 @@ const defaultTimerSeconds = {
 
 const bellSound = "/sounds/gentle_bell.mp3";
 const carolinaSound = "/sounds/new_carolina.mp3";
+const alarmPresets: Record<string, { label: string; path: string } | undefined> = {
+    bell: { label: "Bell", path: "/sounds/bell.mp3" },
+    chime: { label: "Chime", path: "/sounds/chime.mp3" },
+    digital: { label: "Digital", path: "/sounds/digital.mp3" },
+    birds: { label: "Birds", path: "/sounds/bird.mp3" },
+    gong: { label: "Gong", path: "/sounds/gong.mp3" },
+    carolina: { label: "Carolina Song", path: carolinaSound },
+};
 
 const timerButtonClass =
     "min-w-32 rounded-xl border-0 bg-white px-6 py-3 text-lg font-extrabold text-[#244B68] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:opacity-50";
@@ -24,6 +39,11 @@ type TimerMode = keyof typeof defaultTimerSeconds;
 export default function HomePage() {
     const { data, error, isLoading } = api.health.whoami.useQuery();
     const studyTime = api.sessions.totalStudyTime.useQuery();
+    const options = api.profiles.getOptions.useQuery();
+    const profile = api.profiles.getMine.useQuery();
+    const utils = api.useUtils();
+    const updateProfile = api.profiles.update.useMutation();
+    const theme = profile.data?.theme ?? "classic";
 
 const { mutate: saveSession } = api.sessions.create.useMutation({
     onSuccess: (_result, session) => {
@@ -41,7 +61,20 @@ const { mutate: saveSession } = api.sessions.create.useMutation({
     const [timerSeconds, setTimerSeconds] = useState(defaultTimerSeconds);
     const [secondsLeft, setSecondsLeft] = useState(defaultTimerSeconds.work);
     const [endsAt, setEndsAt] = useState<number | null>(null);
-    const [alarmSound, setAlarmSound] = useState(bellSound);
+    const savedAlarmId = profile.data?.alarmSound ?? "bell";
+    const alarmSound = alarmPresets[savedAlarmId]?.path ?? bellSound;
+    const alarmPreview = useRef<HTMLAudioElement | null>(null);
+    const [settingsError, setSettingsError] = useState("");
+    const [settingsMessage, setSettingsMessage] = useState("");
+    useEffect(() => {
+        if (!settingsMessage) return;
+
+        const timeoutId = window.setTimeout(() => {
+            setSettingsMessage("");
+        }, 3000);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [settingsMessage]);   
     const settingsDialog = useRef<HTMLDialogElement>(null);
     const settingsForm = useRef<HTMLFormElement>(null);
     const durationSecs = timerSeconds[mode];
@@ -98,24 +131,60 @@ if (remaining === 0) {
         setSecondsLeft(timerSeconds[mode]);
     }
 
-    function saveSettings(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    function stopAlarmPreview() {
+    alarmPreview.current?.pause();
+    alarmPreview.current = null;
+}
 
-        const form = new FormData(event.currentTarget);
-        const nextTimerSeconds = {
-            work: Number(form.get("workMinutes")) * 60,
-            break: Number(form.get("breakMinutes")) * 60,
-        };
+    function previewAlarm(path: string) {
+        stopAlarmPreview();
 
-        if (nextTimerSeconds[mode] !== timerSeconds[mode]) {
-            setEndsAt(null);
-            setSecondsLeft(nextTimerSeconds[mode]);
-        }
+        const audio = new Audio(path);
+        alarmPreview.current = audio;
 
-        setTimerSeconds(nextTimerSeconds);
-        setAlarmSound(String(form.get("alarmSound")));
-        settingsDialog.current?.close();
+        void audio.play().catch((error) => {
+            console.error("Could not play the alarm preview:", error);
+        });
     }
+
+    async function saveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const form = new FormData(event.currentTarget);
+    const selectedTheme = options.data?.themes.find(
+        (option) => option === form.get("theme"),
+    );
+
+    if (!selectedTheme) return;
+
+    try {
+    const savedProfile = await updateProfile.mutateAsync({
+        username: String(form.get("username") ?? ""),
+        theme: selectedTheme,
+    });
+
+    utils.profiles.getMine.setData(undefined, savedProfile);
+} catch (error) {
+    setSettingsError(
+        error instanceof Error ? error.message : "Could not save settings.",
+    );
+    return;
+}
+
+    const nextTimerSeconds = {
+        work: Number(form.get("workMinutes")) * 60,
+        break: Number(form.get("breakMinutes")) * 60,
+    };
+
+    if (nextTimerSeconds[mode] !== timerSeconds[mode]) {
+        setEndsAt(null);
+        setSecondsLeft(nextTimerSeconds[mode]);
+    }
+
+    setTimerSeconds(nextTimerSeconds);
+    setSettingsMessage("Settings saved.");
+    settingsDialog.current?.close();
+}
 
     const minutes = Math.floor(secondsLeft / 60);
     const seconds = secondsLeft % 60;
@@ -123,7 +192,7 @@ if (remaining === 0) {
     return (
         <div
             data-timer-page
-            className={`${nunito.className} flex min-h-screen w-full flex-col items-center bg-[#7BAFD4] p-6 md:p-10`}
+            className={`${nunito.className} flex min-h-screen w-full flex-col items-center p-6 md:p-10 ${themeBackgrounds[theme]}`}
         >
             <div className="mb-3 flex w-full max-w-2xl justify-end">
                 <button
@@ -137,9 +206,14 @@ if (remaining === 0) {
                     Settings
                 </button>
             </div>
-
+                {settingsMessage && (
+                    <p role="status" className="mb-3 rounded-lg bg-white px-3 py-2 text-slate-900">
+                        {settingsMessage}
+                    </p>
+                )}
             <dialog
                 ref={settingsDialog}
+                onClose={stopAlarmPreview}
                 aria-labelledby="timer-settings-title"
                 className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border bg-background p-6 text-foreground shadow-xl backdrop:bg-black/50"
             >
@@ -177,15 +251,53 @@ if (remaining === 0) {
                     </div>
 
                     <label className="grid gap-1 text-sm">
-                        Alarm sound
+                        Username
+                        <input
+                            key={profile.data?.username}
+                            name="username"
+                            defaultValue={profile.data?.username ?? ""}
+                            required
+                            className="rounded-lg border bg-background p-2"
+                        />
+                    </label>
+                        
+                    <label className="grid gap-1 text-sm">
+                        Theme
                         <select
-                            key={alarmSound}
-                            name="alarmSound"
-                            defaultValue={alarmSound}
+                            key={profile.data?.theme ?? "classic"}
+                            name="theme"
+                            defaultValue={profile.data?.theme ?? "classic"}
                             className="rounded-lg border bg-background p-2"
                         >
-                            <option value={bellSound}>Bell</option>
-                            <option value={carolinaSound}>Carolina Song</option>
+                            {options.data?.themes.map((theme) => (
+                                <option key={theme} value={theme}>
+                                    {theme === "classic" ? "UNC Classic" : theme}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className="grid gap-1 text-sm">
+                        Alarm sound
+                        <select
+                            key={savedAlarmId}
+                            name="alarmSound"
+                            defaultValue={savedAlarmId}
+                            onChange={(event) => {
+                                const preset = alarmPresets[event.currentTarget.value];
+                                if (preset) previewAlarm(preset.path);
+                            }}
+                            className="rounded-lg border bg-background p-2"
+                        >
+                            {options.data?.alarm_sounds.map((id) => {
+                                const preset = alarmPresets[id];
+
+                                return preset ? (
+                                    <option key={id} value={id}>
+                                        {preset.label}
+                                    </option>
+                                ) : null;
+                            })}
                         </select>
                     </label>
 
@@ -305,7 +417,7 @@ if (remaining === 0) {
                     src="/clear_ram.png"
                     alt="Ram sitting at a desk"
                     fill
-                    sizes="320px"
+                    sizes="(max-width: 560px) calc(100vw - 48px), 512px"
                     className="object-contain"
                 />
             </div>
