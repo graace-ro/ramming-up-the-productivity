@@ -5,6 +5,7 @@ import { api } from "@/utils/trpc/api";
 import { Nunito } from "next/font/google";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Leaderboard from "../components/leaderboard";
 
 const nunito = Nunito({ subsets: ["latin"] });
 
@@ -76,6 +77,7 @@ const { mutate: saveSession } = api.sessions.create.useMutation({
         return () => window.clearTimeout(timeoutId);
     }, [settingsMessage]);   
     const settingsDialog = useRef<HTMLDialogElement>(null);
+    const leaderboardDialog = useRef<HTMLDialogElement>(null);
     const settingsForm = useRef<HTMLFormElement>(null);
     const durationSecs = timerSeconds[mode];
     const recentSessions = api.sessions.recent.useQuery();
@@ -194,7 +196,7 @@ if (remaining === 0) {
             data-timer-page
             className={`${nunito.className} flex min-h-[calc(100dvh-4rem)] w-full flex-col items-center p-4 ${themeBackgrounds[theme]}`}
         >
-            <div className="mb-3 flex w-full max-w-2xl justify-end">
+            <div className="mb-3 flex w-full max-w-2xl flex-wrap justify-end gap-2">
                 <button
                     type="button"
                     className={timerButtonClass}
@@ -205,12 +207,39 @@ if (remaining === 0) {
                 >
                     Settings
                 </button>
+                <button
+                    type="button"
+                    className={timerButtonClass}
+                    onClick={() => leaderboardDialog.current?.showModal()}
+                >
+                    Leaderboard
+                </button>
             </div>
                 {settingsMessage && (
                     <p role="status" className="mb-3 rounded-lg bg-white px-3 py-2 text-slate-900">
                         {settingsMessage}
                     </p>
                 )}
+            <dialog
+                ref={leaderboardDialog}
+                aria-labelledby="leaderboard-title"
+                className="fixed inset-0 m-auto max-h-[80dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border bg-background p-4 text-foreground shadow-xl backdrop:bg-black/50"
+            >
+                <div className="flex items-center justify-between gap-2">
+                    <h2 id="leaderboard-title" className="text-xl font-bold">
+                        Leaderboard
+                    </h2>
+                    <button
+                        type="button"
+                        className="rounded-lg border px-3 py-1"
+                        onClick={() => leaderboardDialog.current?.close()}
+                    >
+                        Close
+                    </button>
+                </div>
+
+                <Leaderboard/>
+            </dialog>
             <dialog
                 ref={settingsDialog}
                 onClose={stopAlarmPreview}
