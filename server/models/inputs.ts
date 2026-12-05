@@ -1,4 +1,4 @@
-import {z} from "zod";
+import { z } from "zod";
 export const THEMES = ["classic", "dark", "ocean", "forest", "sunset"] as const;
 export const ALARM_SOUNDS = [
   "bell",
@@ -6,14 +6,13 @@ export const ALARM_SOUNDS = [
   "digital",
   "birds",
   "gong",
-  "carolina",
 ] as const;
 
 export const Theme = z.enum(THEMES);
 export type Theme = z.infer<typeof Theme>;
 
 export const AlarmSound = z.enum(ALARM_SOUNDS);
-export type AlarmSound = z.infer<typeof AlarmSound>; 
+export type AlarmSound = z.infer<typeof AlarmSound>;
 export const Username = z
   .string()
   .trim()
@@ -30,7 +29,7 @@ export const UpdateProfileInput = z.object({
   theme: Theme.optional(),
   alarmSound: AlarmSound.optional(),
 })
-.refine(
+  .refine(
     (v) => Object.values(v).some((x) => x !== undefined),
     "No fields to update",
   );
@@ -38,17 +37,17 @@ export const UpdateProfileInput = z.object({
 export const SearchUsersInput = z.object({ username: z.string().trim().toLowerCase().min(1) });
 
 export const CreateTaskInput = z.object({
-  title: z.string().trim().min(1).max(200),                 
+  title: z.string().trim().min(1).max(200),
   description: z.string().max(2000).optional(),
 });
 
 export const UpdateTaskInput = z.object({
   id: z.string().uuid(),
   title: z.string().trim().min(1).max(200).optional(),
-    description: z.string().max(2000).nullable().optional(),
+  description: z.string().max(2000).nullable().optional(),
   completed: z.boolean().optional(),
 })
-.refine(
+  .refine(
     ({ id, ...rest }) => Object.values(rest).some((x) => x !== undefined),
     "No fields to update",
   );
