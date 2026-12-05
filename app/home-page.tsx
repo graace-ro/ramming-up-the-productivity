@@ -192,7 +192,7 @@ if (remaining === 0) {
     return (
         <div
             data-timer-page
-            className={`${nunito.className} flex min-h-screen w-full flex-col items-center p-6 md:p-10 ${themeBackgrounds[theme]}`}
+            className={`${nunito.className} flex min-h-[calc(100dvh-4rem)] w-full flex-col items-center p-4 ${themeBackgrounds[theme]}`}
         >
             <div className="mb-3 flex w-full max-w-2xl justify-end">
                 <button
@@ -351,12 +351,14 @@ if (remaining === 0) {
                 </CardHeader>
 
                 <CardContent className="space-y-2">
-                    <p className="pt-8 text-center text-6xl font-extrabold tabular-nums text-white drop-shadow-sm sm:text-9xl">
+                    {/* Timer display and controls */}
+                    <p className="pt-2 text-center text-6xl font-extrabold tabular-nums text-white drop-shadow-sm sm:text-9xl">
                         {minutes.toString().padStart(2, "0")}:
                         {seconds.toString().padStart(2, "0")}
                     </p>
 
-                    <div className="flex flex-wrap justify-center gap-3 pb-8 pt-4">
+                    <div className="flex flex-wrap justify-center gap-3 pb-3 pt-2">
+                        {/* start/pause button */}
                         <button
                             type="button"
                             className={timerButtonClass}
@@ -412,7 +414,7 @@ if (remaining === 0) {
                     })}
                 </ul>
             </details>
-            <div className="relative mt-12 h-64 w-full max-w-xs sm:h-80">
+            <div className="relative mt-3 h-[clamp(6rem,18dvh,11rem)] w-full max-w-xs shrink-0">
                 <Image
                     src="/clear_ram.png"
                     alt="Ram sitting at a desk"

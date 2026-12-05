@@ -25,17 +25,26 @@ export default function Header() {
   const router = useRouter();
   const apiUtils = api.useUtils();
   const [signedIn, setSignedIn] = useState(false);
+  const { data: profile } = api.profiles.getMine.useQuery(undefined, {
+  enabled: signedIn,
+});
   const queryClient = useQueryClient();       
 
 
   // Track the Supabase session so the header updates on login and logout.
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => setSignedIn(!!session),
-    );
-    return () => listener.subscription.unsubscribe();
-  }, [supabase]);
+  supabase.auth.getSession().then(({ data }) => {
+    setSignedIn(!!data.session);
+  });
+
+  const { data: listener } = supabase.auth.onAuthStateChange(
+    (_event, session) => {
+      setSignedIn(!!session);
+    },
+  );
+
+  return () => listener.subscription.unsubscribe();
+}, [supabase]);
 
   const signOut = async () => {
     const { error } = await supabase.auth.signOut();
@@ -55,6 +64,9 @@ export default function Header() {
       </Link>
       <div className="flex items-center gap-3">
         <ModeToggle />
+        {signedIn && profile?.username && (
+  <span className="text-sm font-medium">{profile.username}</span>
+)}
         {signedIn && (
           <Button variant="ghost" size="sm" onClick={signOut}>
             <LogOut /> Log out
