@@ -87,3 +87,93 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.552 0.016 285.938);
 }
+
+/*
+ * App themes, chosen by each user in their Profile (profiles.theme).
+ * `components/theme/app-theme.tsx` sets `data-app-theme` on <html>, and these
+ * blocks override the color variables, so every page and component that uses
+ * `bg-background`, `text-foreground`, `bg-card`, `bg-primary` etc. follows the
+ * theme. Foreground colors are picked for readable contrast on each background.
+ */
+:root[data-app-theme] {
+    --popover: var(--card);
+    --popover-foreground: var(--card-foreground);
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
+    --accent: var(--muted);
+    --accent-foreground: var(--foreground);
+    --input: var(--border);
+    --ring: var(--primary);
+}
+
+:root[data-app-theme="classic"] {
+    color-scheme: light;
+    --background: #7bafd4;
+    /* Carolina Blue */
+    --foreground: #13294b;
+    /* Navy: dark text reads better than white here */
+    --card: #f4f9fd;
+    --card-foreground: #13294b;
+    --primary: #13294b;
+    --primary-foreground: #ffffff;
+    --muted: rgb(19 41 75 / 0.12);
+    --muted-foreground: #2a4a6b;
+    --border: rgb(19 41 75 / 0.25);
+    --destructive: #b42318;
+}
+
+:root[data-app-theme="dark"] {
+    color-scheme: dark;
+    --background: #0f172a;
+    --foreground: #f1f5f9;
+    --card: #1e293b;
+    --card-foreground: #f1f5f9;
+    --primary: #7bafd4;
+    --primary-foreground: #0f172a;
+    --muted: #334155;
+    --muted-foreground: #cbd5e1;
+    --border: #334155;
+    --destructive: #f87171;
+}
+
+:root[data-app-theme="ocean"] {
+    color-scheme: dark;
+    --background: #155e75;
+    --foreground: #f0fdff;
+    --card: #0e4a5c;
+    --card-foreground: #f0fdff;
+    --primary: #a5f3fc;
+    --primary-foreground: #083344;
+    --muted: rgb(255 255 255 / 0.12);
+    --muted-foreground: #cffafe;
+    --border: rgb(255 255 255 / 0.25);
+    --destructive: #fca5a5;
+}
+
+:root[data-app-theme="forest"] {
+    color-scheme: dark;
+    --background: #285943;
+    --foreground: #f0fdf4;
+    --card: #1c4532;
+    --card-foreground: #f0fdf4;
+    --primary: #bbf7d0;
+    --primary-foreground: #14532d;
+    --muted: rgb(255 255 255 / 0.12);
+    --muted-foreground: #dcfce7;
+    --border: rgb(255 255 255 / 0.25);
+    --destructive: #fca5a5;
+}
+
+:root[data-app-theme="sunset"] {
+    color-scheme: dark;
+    --background: #8c4537;
+    --foreground: #fff7ed;
+    --card: #6f3328;
+    --card-foreground: #fff7ed;
+    --primary: #fed7aa;
+    --primary-foreground: #7c2d12;
+    --muted: rgb(255 255 255 / 0.12);
+    --muted-foreground: #ffedd5;
+    --border: rgb(255 255 255 / 0.25);
+    --destructive: #fca5a5;
+}

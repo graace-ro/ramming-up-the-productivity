@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/utils/trpc/api";
 
-const card = "rounded-2xl border bg-background p-4 text-foreground shadow-sm";
+const card = "rounded-2xl border bg-card p-4 text-card-foreground shadow-sm";
 const button =
     "rounded-lg border px-3 py-1 text-sm font-semibold hover:bg-muted disabled:opacity-50";
 const primaryButton =
-    "rounded-lg bg-foreground px-3 py-1 text-sm font-semibold text-background disabled:opacity-50";
+    "rounded-lg bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
 export default function FriendsPage() {
     const utils = api.useUtils();
@@ -90,7 +90,7 @@ export default function FriendsPage() {
             <section className={card}>
                 <h2 className="mb-2 text-lg font-bold">Find people</h2>
                 <input
-                    className="w-full rounded-lg border bg-background p-2"
+                    className="w-full rounded-lg border bg-background p-2 text-foreground"
                     placeholder="Search by username…"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
