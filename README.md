@@ -106,9 +106,9 @@ To run the app against a brand-new Supabase project:
 1. Create a project at supabase.com and put its URL, publishable key and connection string in `.env.local` (see the table above).
 
 2. Create the tables, enums and trigger. In the Supabase SQL Editor, run each migration.sql in `supabase/migrations/`, in order (oldest folder first):
-- `20261202001851_create_tables`: enums, the four tables, keys and constraints
-- `20261204072639_flippant_groot`: adds the carolina alarm sound
-- `20261205040438_work_time_trigger`: the trigger that updates profiles.total_work_secs
+    - `20261202001851_create_tables`: enums, the four tables, keys and constraints
+    - `20261204072639_flippant_groot`: adds the carolina alarm sound
+    - `20261205040438_work_time_trigger`: the trigger that updates profiles.total_work_secs
 
 Alternatively, `npx drizzle-kit push` creates the tables and enums from `server/db/schema.ts`. It can't create the trigger, which is plain SQL, so run migration 3 in the SQL Editor afterwards.
 
