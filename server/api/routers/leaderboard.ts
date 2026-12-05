@@ -1,7 +1,7 @@
 import { createTRPCRouter, protectedProcedure } from "../trpc";
 import { db } from "@/server/db/index";
-import { friendships, profiles } from "@/server/db/schema";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { friendships, profiles, sessions } from "@/server/db/schema";
+import { and, eq, gte, inArray, or, sql, sum } from "drizzle-orm";
 import type { Leaderboard } from "@/server/models/responses";
 
 export const leaderboardApiRouter = createTRPCRouter({
@@ -27,21 +27,35 @@ export const leaderboardApiRouter = createTRPCRouter({
       ids.add(r.requesterId === me ? r.addresseeId : r.requesterId);
     }
 
+    const weekStart = sql`
+  date_trunc('week', now() AT TIME ZONE 'America/New_York')
+  AT TIME ZONE 'America/New_York'
+`;
+
     const people = await db
       .select({
         id: profiles.id,
         username: profiles.username,
-        totalWorkSecs: profiles.totalWorkSecs,
+        totalWorkSecs: sum(sessions.durationSecs),
       })
       .from(profiles)
-      .where(inArray(profiles.id, [...ids]));
+      .leftJoin(
+        sessions,
+        and(
+          eq(sessions.userId, profiles.id),
+          eq(sessions.type, "work"),
+          gte(sessions.createdAt, weekStart),
+        ),
+      )
+  .where(inArray(profiles.id, [...ids]))
+  .groupBy(profiles.id, profiles.username);
 
     // Sort by total descending; ties are ordered by username.
     const sorted = people
       .map((p) => ({
         userId: p.id,
         username: p.username,
-        totalWorkSecs: p.totalWorkSecs,
+        totalWorkSecs: Number(p.totalWorkSecs ?? 0),
       }))
       .sort(
         (a, b) =>
@@ -61,3 +75,5 @@ export const leaderboardApiRouter = createTRPCRouter({
     return { leaderboard };
   }),
 });
+
+// restarts every week
