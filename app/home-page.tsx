@@ -4,9 +4,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { api } from "@/utils/trpc/api";
 import { Nunito } from "next/font/google";
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import Leaderboard from "../components/leaderboard";
 import Link from "next/link";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import Leaderboard from "@/components/leaderboard";
+import TaskList from "@/components/task-list";
 
 const nunito = Nunito({ subsets: ["latin"] });
 
@@ -150,7 +151,7 @@ export default function HomePage() {
         });
     }
 
-    async function saveSettings(event: FormEvent<HTMLFormElement>) {
+    async function saveSettings(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
 
         const form = new FormData(event.currentTarget);
@@ -449,14 +450,19 @@ export default function HomePage() {
                     })}
                 </ul>
             </details>
-            <div className="relative mt-3 h-[clamp(6rem,18dvh,11rem)] w-full max-w-xs shrink-0">
-                <Image
-                    src="/clear_ram.png"
-                    alt="Ram sitting at a desk"
-                    fill
-                    sizes="(max-width: 560px) calc(100vw - 48px), 512px"
-                    className="object-contain"
-                />
+            <div className="mt-3 flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:items-end">
+                <div className="relative sm:w-52 h-[clamp(6rem,18dvh,11rem)] w-full max-w-xs shrink-0">
+                    <Image
+                        src="/clear_ram.png"
+                        alt="Ram sitting at a desk"
+                        fill
+                        sizes="(max-width: 560px) calc(100vw - 48px), 512px"
+                        className="object-contain"
+                    />
+                </div>
+                <div className="w-full sm:flex-1">
+                    <TaskList />
+                </div>
             </div>
         </div>
     );
