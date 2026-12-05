@@ -6,6 +6,7 @@ export const ALARM_SOUNDS = [
   "digital",
   "birds",
   "gong",
+  "carolina"
 ] as const;
 
 export const Theme = z.enum(THEMES);
