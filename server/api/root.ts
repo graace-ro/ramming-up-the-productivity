@@ -3,6 +3,7 @@ import { healthApiRouter } from "./routers/health";
 import { sessionsApiRouter } from "./routers/sessions";
 import { leaderboardApiRouter } from "./routers/leaderboard";
 import { profilesApiRouter } from "@/server/api/routers/profiles";
+import { friendsApiRouter } from "@/server/api/routers/friends";
 import { tasksApiRouter } from "@/server/api/routers/tasks";
 
 export const appRouter = createTRPCRouter({
@@ -10,6 +11,7 @@ export const appRouter = createTRPCRouter({
     sessions: sessionsApiRouter,
     leaderboard: leaderboardApiRouter,
     profiles: profilesApiRouter,
+    friends: friendsApiRouter,
     tasks: tasksApiRouter,
 });
 

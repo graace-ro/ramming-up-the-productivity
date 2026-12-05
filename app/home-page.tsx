@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { api } from "@/utils/trpc/api";
 import { Nunito } from "next/font/google";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import Leaderboard from "@/components/leaderboard";
 import TaskList from "@/components/task-list";
@@ -215,6 +216,13 @@ export default function HomePage() {
                 >
                     Leaderboard
                 </button>
+
+                <Link href="/friends" className={`${timerButtonClass} text-center`}>
+
+                    Friends
+
+                </Link>
+
             </div>
             {settingsMessage && (
                 <p role="status" className="mb-3 rounded-lg bg-white px-3 py-2 text-slate-900">
