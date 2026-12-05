@@ -4,8 +4,9 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { api } from "@/utils/trpc/api";
 import { Nunito } from "next/font/google";
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import Leaderboard from "../components/leaderboard";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import Leaderboard from "@/components/leaderboard";
+import TaskList from "@/components/task-list";
 
 const nunito = Nunito({ subsets: ["latin"] });
 
@@ -46,18 +47,18 @@ export default function HomePage() {
     const updateProfile = api.profiles.update.useMutation();
     const theme = profile.data?.theme ?? "classic";
 
-const { mutate: saveSession } = api.sessions.create.useMutation({
-    onSuccess: (_result, session) => {
-    void recentSessions.refetch();
+    const { mutate: saveSession } = api.sessions.create.useMutation({
+        onSuccess: (_result, session) => {
+            void recentSessions.refetch();
 
-    if (session.type === "work") {
-        void studyTime.refetch();
-    }
-},
-    onError: (error) => {
-        console.error("Could not save the session:", error.message);
-    },
-});
+            if (session.type === "work") {
+                void studyTime.refetch();
+            }
+        },
+        onError: (error) => {
+            console.error("Could not save the session:", error.message);
+        },
+    });
     const [mode, setMode] = useState<TimerMode>("work");
     const [timerSeconds, setTimerSeconds] = useState(defaultTimerSeconds);
     const [secondsLeft, setSecondsLeft] = useState(defaultTimerSeconds.work);
@@ -75,7 +76,7 @@ const { mutate: saveSession } = api.sessions.create.useMutation({
         }, 3000);
 
         return () => window.clearTimeout(timeoutId);
-    }, [settingsMessage]);   
+    }, [settingsMessage]);
     const settingsDialog = useRef<HTMLDialogElement>(null);
     const leaderboardDialog = useRef<HTMLDialogElement>(null);
     const settingsForm = useRef<HTMLFormElement>(null);
@@ -92,7 +93,7 @@ const { mutate: saveSession } = api.sessions.create.useMutation({
             );
 
             setSecondsLeft(remaining);
-if (remaining === 0) {
+            if (remaining === 0) {
                 window.clearInterval(intervalId);
                 setEndsAt(null);
 
@@ -134,9 +135,9 @@ if (remaining === 0) {
     }
 
     function stopAlarmPreview() {
-    alarmPreview.current?.pause();
-    alarmPreview.current = null;
-}
+        alarmPreview.current?.pause();
+        alarmPreview.current = null;
+    }
 
     function previewAlarm(path: string) {
         stopAlarmPreview();
@@ -149,44 +150,44 @@ if (remaining === 0) {
         });
     }
 
-    async function saveSettings(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    async function saveSettings(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
 
-    const form = new FormData(event.currentTarget);
-    const selectedTheme = options.data?.themes.find(
-        (option) => option === form.get("theme"),
-    );
+        const form = new FormData(event.currentTarget);
+        const selectedTheme = options.data?.themes.find(
+            (option) => option === form.get("theme"),
+        );
 
-    if (!selectedTheme) return;
+        if (!selectedTheme) return;
 
-    try {
-    const savedProfile = await updateProfile.mutateAsync({
-        username: String(form.get("username") ?? ""),
-        theme: selectedTheme,
-    });
+        try {
+            const savedProfile = await updateProfile.mutateAsync({
+                username: String(form.get("username") ?? ""),
+                theme: selectedTheme,
+            });
 
-    utils.profiles.getMine.setData(undefined, savedProfile);
-} catch (error) {
-    setSettingsError(
-        error instanceof Error ? error.message : "Could not save settings.",
-    );
-    return;
-}
+            utils.profiles.getMine.setData(undefined, savedProfile);
+        } catch (error) {
+            setSettingsError(
+                error instanceof Error ? error.message : "Could not save settings.",
+            );
+            return;
+        }
 
-    const nextTimerSeconds = {
-        work: Number(form.get("workMinutes")) * 60,
-        break: Number(form.get("breakMinutes")) * 60,
-    };
+        const nextTimerSeconds = {
+            work: Number(form.get("workMinutes")) * 60,
+            break: Number(form.get("breakMinutes")) * 60,
+        };
 
-    if (nextTimerSeconds[mode] !== timerSeconds[mode]) {
-        setEndsAt(null);
-        setSecondsLeft(nextTimerSeconds[mode]);
+        if (nextTimerSeconds[mode] !== timerSeconds[mode]) {
+            setEndsAt(null);
+            setSecondsLeft(nextTimerSeconds[mode]);
+        }
+
+        setTimerSeconds(nextTimerSeconds);
+        setSettingsMessage("Settings saved.");
+        settingsDialog.current?.close();
     }
-
-    setTimerSeconds(nextTimerSeconds);
-    setSettingsMessage("Settings saved.");
-    settingsDialog.current?.close();
-}
 
     const minutes = Math.floor(secondsLeft / 60);
     const seconds = secondsLeft % 60;
@@ -215,11 +216,11 @@ if (remaining === 0) {
                     Leaderboard
                 </button>
             </div>
-                {settingsMessage && (
-                    <p role="status" className="mb-3 rounded-lg bg-white px-3 py-2 text-slate-900">
-                        {settingsMessage}
-                    </p>
-                )}
+            {settingsMessage && (
+                <p role="status" className="mb-3 rounded-lg bg-white px-3 py-2 text-slate-900">
+                    {settingsMessage}
+                </p>
+            )}
             <dialog
                 ref={leaderboardDialog}
                 aria-labelledby="leaderboard-title"
@@ -238,7 +239,7 @@ if (remaining === 0) {
                     </button>
                 </div>
 
-                <Leaderboard/>
+                <Leaderboard />
             </dialog>
             <dialog
                 ref={settingsDialog}
@@ -289,7 +290,7 @@ if (remaining === 0) {
                             className="rounded-lg border bg-background p-2"
                         />
                     </label>
-                        
+
                     <label className="grid gap-1 text-sm">
                         Theme
                         <select
@@ -354,11 +355,10 @@ if (remaining === 0) {
                         <button
                             type="button"
                             aria-pressed={mode === "work"}
-                            className={`rounded-lg px-4 py-2 text-white ${
-                                mode === "work"
-                                    ? "bg-[#4C7AA0] font-bold"
-                                    : "hover:bg-white/10"
-                            }`}
+                            className={`rounded-lg px-4 py-2 text-white ${mode === "work"
+                                ? "bg-[#4C7AA0] font-bold"
+                                : "hover:bg-white/10"
+                                }`}
                             onClick={() => selectMode("work")}
                         >
                             Pomodoro
@@ -367,11 +367,10 @@ if (remaining === 0) {
                         <button
                             type="button"
                             aria-pressed={mode === "break"}
-                            className={`rounded-lg px-4 py-2 text-white ${
-                                mode === "break"
-                                    ? "bg-[#4C7AA0] font-bold"
-                                    : "hover:bg-white/10"
-                            }`}
+                            className={`rounded-lg px-4 py-2 text-white ${mode === "break"
+                                ? "bg-[#4C7AA0] font-bold"
+                                : "hover:bg-white/10"
+                                }`}
                             onClick={() => selectMode("break")}
                         >
                             Short Break
@@ -406,13 +405,13 @@ if (remaining === 0) {
                         </button>
                     </div>
                     <p className="text-center text-sm font-bold text-[#244B68]">
-    Total study time:{" "}
-    {studyTime.isPending
-        ? "Loading…"
-        : studyTime.isError
-            ? "Unavailable"
-            : `${Math.floor(studyTime.data.totalWorkSecs / 60)} min`}
-</p>
+                        Total study time:{" "}
+                        {studyTime.isPending
+                            ? "Loading…"
+                            : studyTime.isError
+                                ? "Unavailable"
+                                : `${Math.floor(studyTime.data.totalWorkSecs / 60)} min`}
+                    </p>
                 </CardContent>
             </Card>
             <details className="mt-6 w-full max-w-2xl bg-transparent p-5 text-white">
@@ -443,14 +442,19 @@ if (remaining === 0) {
                     })}
                 </ul>
             </details>
-            <div className="relative mt-3 h-[clamp(6rem,18dvh,11rem)] w-full max-w-xs shrink-0">
-                <Image
-                    src="/clear_ram.png"
-                    alt="Ram sitting at a desk"
-                    fill
-                    sizes="(max-width: 560px) calc(100vw - 48px), 512px"
-                    className="object-contain"
-                />
+            <div className="mt-3 flex w-full max-w-2xl flex-col items-center gap-4 sm:flex-row sm:items-end">
+                <div className="relative sm:w-52 h-[clamp(6rem,18dvh,11rem)] w-full max-w-xs shrink-0">
+                    <Image
+                        src="/clear_ram.png"
+                        alt="Ram sitting at a desk"
+                        fill
+                        sizes="(max-width: 560px) calc(100vw - 48px), 512px"
+                        className="object-contain"
+                    />
+                </div>
+                <div className="w-full sm:flex-1">
+                    <TaskList />
+                </div>
             </div>
         </div>
     );
